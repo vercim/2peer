@@ -17,16 +17,3 @@ A peer-to-peer screen streaming application that connects two computers directly
 3. Enter peer's ID in the "Peer ID" field and click "Call"
 4. The peer will see an incoming call — have them click "Accept"
 5. Click "Broadcast" to start sharing your screen
-
-### Controls
-
-- **Broadcast** — start sharing your screen
-- **Change** — switch source (screen or window)
-- **PiP** — enable picture-in-picture
-- **Fullscreen** — expand peer's screen to full monitor
-
-## Requirements
-
-- Windows, macOS
-- Internet access
-- Screen capture permission
