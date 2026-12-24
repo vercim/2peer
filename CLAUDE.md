@@ -8,10 +8,7 @@ This file provides guidance to coding agents when working with code in this repo
 
 ## Repo layout
 
-This repo holds two independent projects:
-
 - **`app/`** — the Electron app (this is where `package.json`, `src/`, `index.html`, `vite.config.js` live). **Run all `npm` commands from `app/`.**
-- **`site/`** — the static marketing/landing site, deployed to Vercel. No build step; `vercel.json` at the repo root serves `site/` and skips deploys when nothing under `site/` changed.
 
 ## Commands
 
