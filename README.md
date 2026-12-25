@@ -1,5 +1,5 @@
 ## What does it do?
-2peer is an application that allows for the establishment of a direct WebRTC connection between two users, without any server.
+2peer is an application that allows for the establishment of a direct WebRTC connection between two users, without server.
 
 ## Features
 
