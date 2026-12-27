@@ -1,0 +1,407 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
+@import "./colormap.css";
+
+/* Non-color design tokens: type scale, radius scale, fonts.
+   (All color tokens live in colormap.css.) Tailwind v4 merges @theme blocks. */
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Typography is centralized in the .t-* component classes below (anchored on
+     --t-base), not on Tailwind's text-* scale. See the @layer components block. */
+
+  /* Radius scale — generates rounded-sm … rounded-xl */
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+}
+
+/* Light themes need an opaque body so the rounded-window corners don't show
+   the (dark) OS layer through them. */
+[data-theme="blush"] body,
+[data-theme="blush"] #root,
+[data-theme="pure"] body,
+[data-theme="pure"] #root {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* ── Reduce motion ───────────────────────────────────────────────────────── */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* ── Monochromatic ───────────────────────────────────────────────────────── */
+.monochromatic {
+  filter: grayscale(1) saturate(0);
+}
+
+@layer components {
+  /* Semantic type scale — every text size in the app maps to one of these four
+     roles. All are anchored on --t-base (the user-set font size), so changing
+     the size preference scales the whole UI proportionally. Use these classes
+     instead of hardcoded text-[..px] so sizing stays centralized.
+       .t-micro   — uppercase section labels (the only deliberately-small text)
+       .t-body    — the standard size: all body text AND all buttons
+       .t-id      — the user's own ID in the sidebar (needs to be readable)
+       .t-display — the large peer ID shown in call overlays (display heading) */
+  .t-micro {
+    font-size: calc(var(--t-base, 14px) * 0.82);
+  }
+  .t-body {
+    font-size: var(--t-base, 14px);
+  }
+  .t-id {
+    font-size: calc(var(--t-base, 14px) * 1.15);
+  }
+  .t-display {
+    font-size: calc(var(--t-base, 14px) * 1.45);
+  }
+}
+
+@layer base {
+  :root {
+    --tb: 38px;
+    --t-base: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html,
+  body {
+    height: 100vh;
+    overflow: hidden;
+    background: transparent;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--t-base, 14px);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv11", "ss01";
+    user-select: none;
+  }
+
+  /* Custom rounded window corners (window itself is transparent) */
+  #root {
+    height: 100vh;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  /* Tabular figures for IDs, timers and bitrate — keeps digits from jittering */
+  .tabular-nums,
+  input {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input::placeholder {
+    color: var(--color-dim);
+  }
+
+  input {
+    color: var(--color-text);
+  }
+}
+
+@layer components {
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .entry {
+    font-size: var(--t-base, 14px);
+    color: var(--color-muted);
+    line-height: 1.45;
+    padding: 2px 0;
+    word-break: break-word;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .entry:last-child {
+    color: var(--color-text);
+  }
+
+  .entry strong {
+    color: var(--color-text);
+  }
+
+  .entry.error {
+    color: var(--color-danger-fg);
+  }
+
+  .entry.error strong {
+    color: var(--color-danger-fg);
+  }
+}
+
+@layer utilities {
+  .video-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #000;
+  }
+
+  .video-fullscreen video {
+    position: absolute;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: contain;
+  }
+
+  /* Grid for multiple window thumbnails (max 4 columns) */
+  .windows-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 1200px) {
+    .windows-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 900px) {
+    .windows-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .windows-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Individual window tile styling (optional enhancement) */
+  .windows-grid .window-tile {
+    position: relative;
+    background: var(--color-video);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .windows-grid .window-tile video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  video:fullscreen,
+  video:-webkit-full-screen {
+    object-fit: contain;
+    background: #000;
+  }
+
+  .fs-gradient {
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+  }
+
+  .placeholder video {
+    z-index: 0;
+  }
+
+  .fs-exit-center {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .fs-controls {
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  :fullscreen .fs-controls,
+  :-webkit-full-screen .fs-controls,
+  body:has(.fs-controls) .fs-controls,
+  body.show-controls .fs-controls {
+    opacity: 1;
+  }
+
+  .fs-center-close {
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  body:has(.fs-center-close.visible) .fs-center-close,
+  .fs-center-close.visible {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ── Morphic shape loader ─────────────────────────────────────────────────── */
+
+/* 12-point shapes for smooth clip-path interpolation:
+   circle  → square → triangle, cycling every 7 s */
+/* ── Organic blob loader ─────────────────────────────────────────────────── */
+.org-blob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--color-accent);
+  will-change: border-radius, transform;
+}
+
+.ob-outer {
+  opacity: 0.1;
+  animation: orgOuter 14s ease-in-out infinite;
+}
+.ob-mid {
+  opacity: 0.22;
+  animation: orgMid 10s ease-in-out infinite;
+}
+.ob-inner {
+  opacity: 0.6;
+  animation: orgInner 7s ease-in-out infinite;
+}
+
+@keyframes orgOuter {
+  0%,
+  100% {
+    border-radius: 62% 38% 48% 52% / 44% 58% 42% 56%;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  30% {
+    border-radius: 38% 62% 55% 45% / 60% 38% 62% 40%;
+    transform: translate(-50%, -50%) rotate(18deg);
+  }
+  60% {
+    border-radius: 52% 48% 38% 62% / 50% 62% 38% 50%;
+    transform: translate(-50%, -50%) rotate(32deg);
+  }
+  80% {
+    border-radius: 46% 54% 62% 38% / 38% 46% 54% 62%;
+    transform: translate(-50%, -50%) rotate(22deg);
+  }
+}
+
+@keyframes orgMid {
+  0%,
+  100% {
+    border-radius: 40% 60% 60% 40% / 60% 30% 70% 40%;
+    transform: translate(-50%, -50%) rotate(0deg) scale(1);
+  }
+  35% {
+    border-radius: 70% 30% 45% 55% / 30% 65% 35% 70%;
+    transform: translate(-50%, -50%) rotate(-22deg) scale(1.06);
+  }
+  68% {
+    border-radius: 50% 50% 28% 72% / 52% 70% 30% 48%;
+    transform: translate(-50%, -50%) rotate(-8deg) scale(0.96);
+  }
+}
+
+@keyframes orgInner {
+  0%,
+  100% {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  25% {
+    border-radius: 30% 70% 70% 30% / 50% 60% 40% 60%;
+    transform: translate(-50%, -50%) rotate(28deg);
+  }
+  50% {
+    border-radius: 52% 48% 30% 70% / 30% 44% 56% 50%;
+    transform: translate(-50%, -50%) rotate(50deg);
+  }
+  75% {
+    border-radius: 42% 58% 62% 38% / 62% 48% 52% 38%;
+    transform: translate(-50%, -50%) rotate(38deg);
+  }
+}
+
+@keyframes morphAppear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes callOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dialogFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes ringPulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+/* ────────────────────────────────────────────────────────────────────────── */
+
+@keyframes glowFade {
+  0% {
+    opacity: 0.2;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-glow {
+  animation: glowFade 2.8s ease-out forwards;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}

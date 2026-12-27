@@ -1,0 +1,96 @@
+{
+  "name": "2peer",
+  "version": "2.3.0",
+  "description": "One-to-one desktop screen sharing over WebRTC",
+  "type": "module",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "start": "npm run build && electron .",
+    "clone": "electron . --clone",
+    "check": "tsc && eslint src tests && prettier --check src tests",
+    "test": "esbuild tests/unit.test.ts --bundle --platform=node --outfile=dist/test/unit.cjs && node --test dist/test/unit.cjs",
+    "build": "tsc && vite build && esbuild src/main/index.ts src/preload/index.ts --bundle --platform=node --external:electron --outbase=src --outdir=dist --entry-names=[dir] --out-extension:.js=.cjs",
+    "build:win": "npm run build && electron-builder --win --x64",
+    "build:mac": "npm run build && electron-builder --mac",
+    "test:rtc": "esbuild tests/loopback.ts --bundle --global-name=loopback --outfile=dist/test/loopback.js && esbuild tests/electron.ts --bundle --platform=node --external:electron --outfile=dist/test/electron.cjs && electron dist/test/electron.cjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "@trystero-p2p/nostr": "^0.25.1",
+    "@trystero-p2p/torrent": "^0.25.1",
+    "lucide-react": "^1.17.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "torph": "^0.0.9"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.25.12",
+    "eslint": "^9.39.5",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^4.2.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^7.3.8"
+  },
+  "build": {
+    "appId": "dev.vercim.twopeer",
+    "productName": "2peer",
+    "directories": {
+      "output": "release"
+    },
+    "asar": true,
+    "npmRebuild": true,
+    "files": [
+      "dist/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "icon": "assets/icon.icns",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.utilities"
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "license": null,
+      "guid": "D6F8C64E-8A3B-4E9F-B2C1-5D7E3F9A8B2C"
+    }
+  },
+  "author": "vercim",
+  "overrides": {
+    "minimatch@>=7 <11.0.8": "^11.0.28",
+    "tar@^7": "^8.2.2",
+    "semver@>=7 <7.8.6": "^7.8.6"
+  }
+}
